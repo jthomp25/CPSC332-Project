@@ -9,12 +9,13 @@ $headers = [];
 $rows = [];
 if ($query_type == "prof_schedule") {
     $ssn = $_POST["ssn"];
+    $ssn_digits = preg_replace('/\D/', '', $ssn);
 
     $query = "SELECT c.Course_NUMBER, c.Course_TITLE, s.Section_NUMBER, s.Section_CLASSROOM, s.Section_DAYS, s.Section_START_TIME, s.Section_END_TIME
               FROM Professors AS p
               JOIN Sections AS s ON s.Section_PROF = p.Prof_SSN
               JOIN Courses AS c ON c.Course_NUMBER = s.Course_NUMBER
-              WHERE p.Prof_SSN = '" . $ssn . "'
+              WHERE p.Prof_SSN = '" . $ssn_digits . "'
               ORDER BY c.Course_NUMBER, s.Section_NUMBER";
 
     $result = $link->query($query);
