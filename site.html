@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>University Academic Database Portal</title>
+    <!-- Load Tailwind CSS for clean, responsive academic styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Load Inter Google Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans min-h-screen flex flex-col antialiased">
+
+    <!-- Top Academic Header & Navigation -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-10 shadow-sm">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between py-4 gap-4">
+                <!-- Brand / Title -->
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-lg bg-indigo-900 text-white flex items-center justify-center font-bold text-lg shadow-sm">
+                        U
+                    </div>
+                    <div>
+                        <h1 class="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">University Database System</h1>
+                        <p class="text-xs text-slate-500">Academic Records &amp; Course Management Interface</p>
+                    </div>
+                </div>
+
+                <!-- Portal Switcher Tabs -->
+                <nav aria-label="Portal Navigation" class="flex bg-slate-100 p-1 rounded-lg border border-slate-200 self-start sm:self-auto">
+                    <button 
+                        type="button" 
+                        id="tab-professor" 
+                        onclick="switchPortal('professor')"
+                        class="px-4 py-2 text-sm font-medium rounded-md transition-all duration-150 bg-white text-indigo-900 shadow-sm"
+                        aria-selected="true">
+                        Professor Portal
+                    </button>
+                    <button 
+                        type="button" 
+                        id="tab-student" 
+                        onclick="switchPortal('student')"
+                        class="px-4 py-2 text-sm font-medium rounded-md transition-all duration-150 text-slate-600 hover:text-slate-900"
+                        aria-selected="false">
+                        Student Portal
+                    </button>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="flex-grow max-w-5xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+        <!-- ========================================== -->
+        <!-- PROFESSOR PORTAL VIEW                      -->
+        <!-- ========================================== -->
+        <section id="portal-professor" class="space-y-8">
+            <div class="border-b border-slate-200 pb-4">
+                <h2 class="text-2xl font-bold text-slate-900">Professor Portal</h2>
+                <p class="text-sm text-slate-600 mt-1">Query faculty teaching schedules and course section grade distributions.</p>
+            </div>
+
+            <!-- Professor Query A: Class Schedule Lookup -->
+            <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="bg-slate-50/80 px-6 py-4 border-b border-slate-200">
+                    <h3 class="text-base font-semibold text-slate-900">Query A: Faculty Class Schedule Lookup</h3>
+                    <p class="text-xs text-slate-500 mt-0.5">Retrieve assigned course titles, classrooms, meeting days, and times by Professor SSN.</p>
+                </div>
+
+                <div class="p-6 space-y-6">
+                    <!-- Form -->
+                    <form id="form-prof-schedule" action="scripts.php" method="POST" class="flex flex-col sm:flex-row sm:items-end gap-4">
+                        <input type="hidden" name="query_type" value="prof_schedule">
+                        <div class="w-full sm:w-72">
+                            <label for="prof-ssn" class="block text-sm font-medium text-slate-700 mb-1.5">
+                                Professor SSN
+                            </label>
+                            <input 
+                                type="text" 
+                                id="prof-ssn" 
+                                name="ssn" 
+                                placeholder="XXX-XX-XXXX" 
+                                pattern="\d{3}-?\d{2}-?\d{4}"
+                                required
+                                class="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:border-indigo-600 transition-colors"
+                            >
+                        </div>
+                        <button 
+                            type="submit" 
+                            class="px-5 py-2.5 bg-indigo-900 hover:bg-indigo-800 text-white text-sm font-medium rounded-lg shadow-sm transition-colors cursor-pointer">
+                            Search Schedule
+                        </button>
+                    </form>
+
+                    <!-- Status Banner (Hidden until form submit) -->
+                    <div id="status-prof-schedule" class="hidden rounded-lg bg-amber-50 border border-amber-200 p-4 text-sm text-amber-900"></div>
+
+                    <!-- Empty Results Table Container -->
+                    <div class="overflow-x-auto border border-slate-200 rounded-lg">
+                        <table class="min-w-full divide-y divide-slate-200 text-left text-sm">
+                            <thead class="bg-slate-50 text-slate-700 font-semibold">
+                                <tr>
+                                    <th scope="col" class="px-4 py-3">Course Title</th>
+                                    <th scope="col" class="px-4 py-3">Classroom</th>
+                                    <th scope="col" class="px-4 py-3">Meeting Days</th>
+                                    <th scope="col" class="px-4 py-3">Time</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-200 bg-white">
+                                <tr>
+                                    <td colspan="4" class="px-4 py-8 text-center text-slate-400 italic">
+                                        Awaiting query input. No records loaded.
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Professor Query B: Section Grade Distribution -->
+            <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="bg-slate-50/80 px-6 py-4 border-b border-slate-200">
+                    <h3 class="text-base font-semibold text-slate-900">Query B: Section Grade Distribution</h3>
+                    <p class="text-xs text-slate-500 mt-0.5">Count student enrollments per distinct grade for a specific course and section.</p>
+                </div>
+
+                <div class="p-6 space-y-6">
+                    <!-- Form -->
+                    <form id="form-prof-grades" action="scripts.php" method="POST" class="flex flex-col sm:flex-row sm:items-end gap-4">
+                        <input type="hidden" name="query_type" value="prof_grades">
+                        <div class="w-full sm:w-56">
+                            <label for="prof-course-num" class="block text-sm font-medium text-slate-700 mb-1.5">
+                                Course Number
+                            </label>
+                            <input 
+                                type="text" 
+                                id="prof-course-num" 
+                                name="course_number" 
+                                placeholder="e.g., CPSC332" 
+                                required
+                                class="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:border-indigo-600 transition-colors"
+                            >
+                        </div>
+                        <div class="w-full sm:w-48">
+                            <label for="prof-section-num" class="block text-sm font-medium text-slate-700 mb-1.5">
+                                Section Number
+                            </label>
+                            <input 
+                                type="text" 
+                                id="prof-section-num" 
+                                name="section_number" 
+                                placeholder="e.g., 01" 
+                                required
+                                class="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:border-indigo-600 transition-colors"
+                            >
+                        </div>
+                        <button 
+                            type="submit" 
+                            class="px-5 py-2.5 bg-indigo-900 hover:bg-indigo-800 text-white text-sm font-medium rounded-lg shadow-sm transition-colors cursor-pointer">
+                            Get Grade Distribution
+                        </button>
+                    </form>
+
+                    <!-- Status Banner (Hidden until form submit) -->
+                    <div id="status-prof-grades" class="hidden rounded-lg bg-amber-50 border border-amber-200 p-4 text-sm text-amber-900"></div>
+
+                    <!-- Empty Results Table Container -->
+                    <div class="overflow-x-auto border border-slate-200 rounded-lg">
+                        <table class="min-w-full divide-y divide-slate-200 text-left text-sm">
+                            <thead class="bg-slate-50 text-slate-700 font-semibold">
+                                <tr>
+                                    <th scope="col" class="px-4 py-3">Grade</th>
+                                    <th scope="col" class="px-4 py-3">Student Count</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-200 bg-white">
+                                <tr>
+                                    <td colspan="2" class="px-4 py-8 text-center text-slate-400 italic">
+                                        Awaiting query input. No records loaded.
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- STUDENT PORTAL VIEW                        -->
+        <!-- ========================================== -->
+        <section id="portal-student" class="space-y-8 hidden">
+            <div class="border-b border-slate-200 pb-4">
+                <h2 class="text-2xl font-bold text-slate-900">Student Portal</h2>
+                <p class="text-sm text-slate-600 mt-1">Browse available course sections and inspect personal academic transcript records.</p>
+            </div>
+
+            <!-- Student Query A: Course Sections Lookup -->
+            <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="bg-slate-50/80 px-6 py-4 border-b border-slate-200">
+                    <h3 class="text-base font-semibold text-slate-900">Query A: Course Sections Lookup</h3>
+                    <p class="text-xs text-slate-500 mt-0.5">List all scheduled sections, classrooms, meeting times, and current enrollment counts for a course.</p>
+                </div>
+
+                <div class="p-6 space-y-6">
+                    <!-- Form -->
+                    <form id="form-student-sections" action="scripts.php" method="POST" class="flex flex-col sm:flex-row sm:items-end gap-4">
+                        <input type="hidden" name="query_type" value="student_section">
+                        <div class="w-full sm:w-72">
+                            <label for="student-course-num" class="block text-sm font-medium text-slate-700 mb-1.5">
+                                Course Number
+                            </label>
+                            <input 
+                                type="text" 
+                                id="student-course-num" 
+                                name="course_number" 
+                                placeholder="e.g., CPSC332" 
+                                required
+                                class="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:border-indigo-600 transition-colors"
+                            >
+                        </div>
+                        <button 
+                            type="submit" 
+                            class="px-5 py-2.5 bg-indigo-900 hover:bg-indigo-800 text-white text-sm font-medium rounded-lg shadow-sm transition-colors cursor-pointer">
+                            Find Sections
+                        </button>
+                    </form>
+
+                    <!-- Status Banner (Hidden until form submit) -->
+                    <div id="status-student-sections" class="hidden rounded-lg bg-amber-50 border border-amber-200 p-4 text-sm text-amber-900"></div>
+
+                    <!-- Empty Results Table Container -->
+                    <div class="overflow-x-auto border border-slate-200 rounded-lg">
+                        <table class="min-w-full divide-y divide-slate-200 text-left text-sm">
+                            <thead class="bg-slate-50 text-slate-700 font-semibold">
+                                <tr>
+                                    <th scope="col" class="px-4 py-3">Section Number</th>
+                                    <th scope="col" class="px-4 py-3">Classroom</th>
+                                    <th scope="col" class="px-4 py-3">Meeting Days</th>
+                                    <th scope="col" class="px-4 py-3">Time</th>
+                                    <th scope="col" class="px-4 py-3">Enrolled Students</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-200 bg-white">
+                                <tr>
+                                    <td colspan="5" class="px-4 py-8 text-center text-slate-400 italic">
+                                        Awaiting query input. No records loaded.
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Student Query B: Student Transcript / Grades -->
+            <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="bg-slate-50/80 px-6 py-4 border-b border-slate-200">
+                    <h3 class="text-base font-semibold text-slate-900">Query B: Student Transcript &amp; Grades</h3>
+                    <p class="text-xs text-slate-500 mt-0.5">Retrieve all courses taken and final grades earned using your Campus Wide ID (CWID).</p>
+                </div>
+
+                <div class="p-6 space-y-6">
+                    <!-- Form -->
+                    <form id="form-student-transcript" action="scripts.php" method="POST" class="flex flex-col sm:flex-row sm:items-end gap-4">
+                        <input type="hidden" name="query_type" value="student_transcript">
+                        <div class="w-full sm:w-72">
+                            <label for="student-cwid" class="block text-sm font-medium text-slate-700 mb-1.5">
+                                Campus Wide ID (CWID)
+                            </label>
+                            <input 
+                                type="text" 
+                                id="student-cwid" 
+                                name="cwid" 
+                                placeholder="Enter Campus Wide ID" 
+                                required
+                                class="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:border-indigo-600 transition-colors"
+                            >
+                        </div>
+                        <button 
+                            type="submit" 
+                            class="px-5 py-2.5 bg-indigo-900 hover:bg-indigo-800 text-white text-sm font-medium rounded-lg shadow-sm transition-colors cursor-pointer">
+                            View Transcript
+                        </button>
+                    </form>
+
+                    <!-- Status Banner (Hidden until form submit) -->
+                    <div id="status-student-transcript" class="hidden rounded-lg bg-amber-50 border border-amber-200 p-4 text-sm text-amber-900"></div>
+
+                    <!-- Empty Results Table Container -->
+                    <div class="overflow-x-auto border border-slate-200 rounded-lg">
+                        <table class="min-w-full divide-y divide-slate-200 text-left text-sm">
+                            <thead class="bg-slate-50 text-slate-700 font-semibold">
+                                <tr>
+                                    <th scope="col" class="px-4 py-3">Course Taken</th>
+                                    <th scope="col" class="px-4 py-3">Grade Earned</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-200 bg-white">
+                                <tr>
+                                    <td colspan="2" class="px-4 py-8 text-center text-slate-400 italic">
+                                        Awaiting query input. No records loaded.
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Minimal Footer -->
+    <footer class="bg-white border-t border-slate-200 mt-12">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-2">
+            <span>University Relational Database Frontend Prototype</span>
+            <span>Status: Frontend UI Only (Awaiting PHP &amp; MySQL Backend)</span>
+        </div>
+    </footer>
+
+    <!-- Application Logic -->
+
+    <script>
+        function switchPortal(portalName) {
+            const profPortal = document.getElementById('portal-professor');
+            const studentPortal = document.getElementById('portal-student');
+            const profTab = document.getElementById('tab-professor');
+            const studentTab = document.getElementById('tab-student');
+
+            const activeClasses = ['bg-white', 'text-indigo-900', 'shadow-sm'];
+            const inactiveClasses = ['text-slate-600', 'hover:text-slate-900'];
+
+            if (portalName === 'professor') {
+                profPortal.classList.remove('hidden');
+                studentPortal.classList.add('hidden');
+
+                profTab.classList.add(...activeClasses);
+                profTab.classList.remove(...inactiveClasses);
+                profTab.setAttribute('aria-selected', 'true');
+
+                studentTab.classList.remove(...activeClasses);
+                studentTab.classList.add(...inactiveClasses);
+                studentTab.setAttribute('aria-selected', 'false');
+            } else {
+                studentPortal.classList.remove('hidden');
+                profPortal.classList.add('hidden');
+
+                studentTab.classList.add(...activeClasses);
+                studentTab.classList.remove(...inactiveClasses);
+                studentTab.setAttribute('aria-selected', 'true');
+
+                profTab.classList.remove(...activeClasses);
+                profTab.classList.add(...inactiveClasses);
+                profTab.setAttribute('aria-selected', 'false');
+            }
+        }
+
+        function handleQuerySubmit(event, statusElementId, queryLabel) {
+            event.preventDefault();
+
+            const statusBox = document.getElementById(statusElementId);
+            if (!statusBox) return;
+
+            // Gather submitted form input values purely for confirmation display
+            const formData = new FormData(event.target);
+            const params = [];
+            for (const [key, value] of formData.entries()) {
+                params.push(`${key}: "${value.trim()}"`);
+            }
+
+            statusBox.innerHTML = `
+                <div class="flex items-start gap-2.5">
+                    <span class="font-semibold text-amber-800 shrink-0">[Status]</span>
+                    <div>
+                        <p class="font-medium">No database connected / Ready for PHP &amp; MySQL integration.</p>
+                        <p class="text-xs text-amber-800 mt-1">Intercepted <strong>${queryLabel}</strong> with parameters (${params.join(', ')}).</p>
+                    </div>
+                </div>
+            `;
+            statusBox.classList.remove('hidden');
+        }
+        
+    </script>
+</body>
+</html>
