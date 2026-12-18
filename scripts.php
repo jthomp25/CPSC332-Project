@@ -2,7 +2,7 @@
 // Tell the site that the response is JSON text and not plaintext
 header('Content-Type: application/json; charset=utf-8');
 
-$link = mysqli_connect('localhost', 'Omega', '1205', 'CPSC332');
+$link = mysqli_connect('mariadb', 'cs332g24' , '5ZuAyQF5', 'cs332g24');
 $query_type = $_POST['query_type'] ?? '';
 $rows = [];
 
